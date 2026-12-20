@@ -20,7 +20,7 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="copySummaryBtn" class="brutal-btn btn-lime">📲 Drop in Group Chat</button>
+        <button id="copySummaryBtn" class="brutal-btn btn-lime">📲 Drop in Group Chat</button><button id="openWheelBtn" class="brutal-btn btn-dark">🎡 Spin: Who Pays?</button>
         <button id="resetDemoBtn" class="brutal-btn btn-dark">↺ Fresh Hangout</button>
       </div>
     </div>
@@ -161,7 +161,25 @@
     </div>
   </main>
 
-  <div id="toast" class="toast" hidden>Copied! Paste it in your squad chat 🚀</div>
+  <div id="toast" class="toast" hidden>Copied! Paste it in your squad chat 🚀</div><!-- Real Rotating Spin Wheel Modal -->
+  <div id="wheelModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <span class="pill-tag">SQUAD ROULETTE</span>
+      <h3 style="margin-top:8px;">Spin to Decide Who Pays</h3>
+
+      <div class="wheel-stage">
+        <div class="wheel-pointer" aria-hidden="true">▼</div>
+        <canvas id="spinCanvas" width="270" height="270"></canvas>
+      </div>
+
+      <p id="wheelResult" class="wheel-verdict">Hit Spin to pick a victim 👀</p>
+
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="spinBtn" type="button" class="brutal-btn btn-lime">⚡ Spin Wheel</button>
+        <button id="closeWheelBtn" type="button" class="brutal-btn btn-dark">Done</button>
+      </div>
+    </div>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>

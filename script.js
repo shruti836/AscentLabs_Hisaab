@@ -356,3 +356,113 @@ document.getElementById("resetDemoBtn").addEventListener("click", () => {
 });
 
 render();
+// === REAL PIE-SLICE SPIN WHEEL ===
+const SLICE_COLORS = ["#D8FF36", "#C4A1FF", "#FF758F", "#67E8F9", "#FDE047", "#FDA4AF"];
+const wheelModal = document.getElementById("wheelModal");
+const spinCanvas = document.getElementById("spinCanvas");
+const wheelResult = document.getElementById("wheelResult");
+let currentAngle = 0;
+let isSpinning = false;
+
+function drawWheel(rotationAngle = 0) {
+  if (!spinCanvas) return;
+  const ctx = spinCanvas.getContext("2d");
+  const count = state.members.length;
+  const cx = spinCanvas.width / 2;
+  const cy = spinCanvas.height / 2;
+  const radius = cx - 4;
+
+  ctx.clearRect(0, 0, spinCanvas.width, spinCanvas.height);
+  if (!count) return;
+
+  const arc = (2 * Math.PI) / count;
+
+  state.members.forEach((member, idx) => {
+    const start = rotationAngle + idx * arc;
+    const end = start + arc;
+
+    // Slice fill
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, start, end);
+    ctx.closePath();
+    ctx.fillStyle = SLICE_COLORS[idx % SLICE_COLORS.length];
+    ctx.fill();
+
+    // Neo-brutalist divider line
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#141413";
+    ctx.stroke();
+
+    // Member label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#141413";
+    ctx.font = "700 14px 'Space Grotesk', sans-serif";
+    ctx.fillText(`${member.avatar} ${member.name}`, radius - 14, 5);
+    ctx.restore();
+  });
+
+  // Center hub cap
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+  ctx.fillStyle = "#141413";
+  ctx.fill();
+}
+
+document.getElementById("openWheelBtn").addEventListener("click", () => {
+  wheelResult.textContent = "Hit Spin to pick a victim 👀";
+  drawWheel(currentAngle);
+  wheelModal.hidden = false;
+});
+
+document.getElementById("closeWheelBtn").addEventListener("click", () => {
+  if (!isSpinning) wheelModal.hidden = true;
+});
+
+document.getElementById("spinBtn").addEventListener("click", () => {
+  if (isSpinning || state.members.length < 2) return;
+  isSpinning = true;
+  wheelResult.textContent = "Spinning... 🥁";
+
+  const startAngle = currentAngle;
+  const extraSpins = (5 + Math.random() * 4) * 2 * Math.PI;
+  const duration = 3200;
+  const startTime = performance.now();
+  let lastSliceIndex = -1;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Smooth cubic ease-out deceleration
+    const easeOut = 1 - Math.pow(1 - progress, 3);
+    currentAngle = startAngle + extraSpins * easeOut;
+
+    drawWheel(currentAngle);
+
+    // Tick sound every time a slice crosses the top pointer (-PI / 2)
+    const count = state.members.length;
+    const arc = (2 * Math.PI) / count;
+    const pointerAngle = ((-Math.PI / 2 - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    const activeIndex = Math.floor(pointerAngle / arc);
+
+    if (activeIndex !== lastSliceIndex) {
+      lastSliceIndex = activeIndex;
+      playPopSound(520);
+    }
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      isSpinning = false;
+      const winner = state.members[activeIndex];
+      wheelResult.textContent = `🎉 ${winner.avatar} ${winner.name} is paying this time!`;
+      document.getElementById("paidBySelect").value = winner.name;
+      playPopSound(880);
+    }
+  }
+
+  requestAnimationFrame(animate);
+});

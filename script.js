@@ -1,4 +1,4 @@
-const STORAGE_KEY = "hisaab_club_teen_v1";
+const STORAGE_KEY = "hisaab_club_teen_v2";
 
 const AVATARS = ["🦊", "🐼", "🐸", "🐯", "🦄", "🐙", "🐨", "🦁"];
 
@@ -12,9 +12,9 @@ const NUDGES = [
 const defaultState = {
   members: [
     { name: "Shruti", avatar: "🦊" },
-    { name: "Avni", avatar: "🐸" },
-    { name: "", avatar: "🦄" },
-    { name: "Diya", avatar: "🐼" }
+    { name: "Aarav", avatar: "🐸" },
+    { name: "Diya", avatar: "🦄" },
+    { name: "Kabir", avatar: "🐼" }
   ],
   expenses: [
     {
@@ -23,7 +23,7 @@ const defaultState = {
       desc: "Loaded Nachos & Pizza",
       amount: 640,
       paidBy: "Shruti",
-      splitAmong: ["Shruti", "Avni", "ruhi", "Diya"],
+      splitAmong: ["Shruti", "Aarav", "Diya", "Kabir"],
       isSettlement: false
     },
     {
@@ -31,7 +31,7 @@ const defaultState = {
       emoji: "🚕",
       desc: "Auto to Metro Station",
       amount: 150,
-      paidBy: "Avni",
+      paidBy: "Aarav",
       splitAmong: ["Shruti", "Aarav", "Diya"],
       isSettlement: false
     }
@@ -41,7 +41,6 @@ const defaultState = {
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
 let selectedEmoji = "🍕";
 
-// Playful cash/pop chime using Web Audio API
 function playPopSound(freq = 587.33) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return;
@@ -70,7 +69,6 @@ function getAvatar(name) {
   return found ? found.avatar : "😎";
 }
 
-// Calculate each friend's net balance
 function calculateBalances() {
   const balances = {};
   const paidTotals = {};
@@ -98,7 +96,6 @@ function calculateBalances() {
   return { balances, paidTotals };
 }
 
-// Simplify debts into minimum number of transfers
 function calculateSettlements(balances) {
   const debtors = [];
   const creditors = [];
@@ -194,7 +191,7 @@ function render() {
             <strong>${getAvatar(s.from)} ${s.from}</strong> owes <strong>${getAvatar(s.to)} ${s.to}</strong>
             <div class="settle-nudge">${NUDGES[idx % NUDGES.length]}</div>
           </div>
-          <button class="pay-btn" onclick="settleUp('${s.from}', '${s.to}', ${s.amount})">
+          <button type="button" class="pay-btn" onclick="settleUp('${s.from}', '${s.to}', ${s.amount})">
             Pay ₹${s.amount.toFixed(0)} ✓
           </button>
         </div>`
@@ -220,7 +217,7 @@ function render() {
     })
     .join("");
 
-// Thermal Receipt Feed
+  // Thermal Receipt Feed with Delete Icon
   const expenseFeed = document.getElementById("expenseFeed");
   if (!state.expenses.length) {
     expenseFeed.innerHTML = `<p style="text-align:center;color:#666;font-size:0.82rem;">No bills printed yet.</p>`;
@@ -252,6 +249,8 @@ function render() {
       )
       .join("");
   }
+}
+
 // Category Pill Selection
 document.querySelectorAll(".cat-pill").forEach((btn) => {
   btn.addEventListener("click", () => {

@@ -12,9 +12,9 @@ const NUDGES = [
 const defaultState = {
   members: [
     { name: "Shruti", avatar: "🦊" },
-    { name: "Aarav", avatar: "🐸" },
-    { name: "Diya", avatar: "🦄" },
-    { name: "Kabir", avatar: "🐼" }
+    { name: "Avni", avatar: "🐸" },
+    { name: "", avatar: "🦄" },
+    { name: "Diya", avatar: "🐼" }
   ],
   expenses: [
     {
@@ -23,7 +23,7 @@ const defaultState = {
       desc: "Loaded Nachos & Pizza",
       amount: 640,
       paidBy: "Shruti",
-      splitAmong: ["Shruti", "Aarav", "Diya", "Kabir"],
+      splitAmong: ["Shruti", "Avni", "ruhi", "Diya"],
       isSettlement: false
     },
     {
@@ -31,7 +31,7 @@ const defaultState = {
       emoji: "🚕",
       desc: "Auto to Metro Station",
       amount: 150,
-      paidBy: "Aarav",
+      paidBy: "Avni",
       splitAmong: ["Shruti", "Aarav", "Diya"],
       isSettlement: false
     }
@@ -220,10 +220,10 @@ function render() {
     })
     .join("");
 
-  // Thermal Receipt Feed
+// Thermal Receipt Feed
   const expenseFeed = document.getElementById("expenseFeed");
   if (!state.expenses.length) {
-    expenseFeed.innerHTML = `<p style="text-align:center;color:#666;font-size:0.8rem;">No bills printed yet.</p>`;
+    expenseFeed.innerHTML = `<p style="text-align:center;color:#666;font-size:0.82rem;">No bills printed yet.</p>`;
   } else {
     expenseFeed.innerHTML = [...state.expenses]
       .reverse()
@@ -234,16 +234,24 @@ function render() {
             <strong>${exp.emoji} ${exp.desc}</strong>
             <div class="receipt-sub">
               Paid by ${exp.paidBy} • Split: ${exp.splitAmong.join(", ")}
-              <button class="del-link" onclick="deleteExpense(${exp.id})">[void]</button>
             </div>
           </div>
-          <strong>₹${exp.amount.toFixed(2)}</strong>
+          <div class="receipt-right">
+            <strong>₹${exp.amount.toFixed(2)}</strong>
+            <button type="button" class="del-icon-btn" onclick="deleteExpense(${exp.id})" title="Delete bill" aria-label="Delete bill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </div>
         </div>`
       )
       .join("");
   }
-}
-
 // Category Pill Selection
 document.querySelectorAll(".cat-pill").forEach((btn) => {
   btn.addEventListener("click", () => {

@@ -651,3 +651,32 @@ input:focus, select:focus {
   margin-bottom: 16px;
   min-height: 1.5em;
 }
+/* Past Settlements Log */
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #ECFDF5;
+  border: 2px solid #141413;
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+.history-meta {
+  font-family: "Space Mono", monospace;
+  font-size: 0.72rem;
+  color: #15803D;
+  margin-top: 2px;
+}
+
+.paid-pill {
+  background: var(--lime);
+  color: var(--ink);
+  border: 1.5px solid #141413;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: "Space Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+}

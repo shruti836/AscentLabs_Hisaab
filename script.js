@@ -1,4 +1,4 @@
-const STORAGE_KEY = "hisaab_club_teen_v2";
+const STORAGE_KEY = "hisaab_club_teen_v3";
 
 const AVATARS = ["🦊", "🐼", "🐸", "🐯", "🦄", "🐙", "🐨", "🦁"];
 
@@ -217,12 +217,47 @@ function render() {
     })
     .join("");
 
-  // Thermal Receipt Feed with Delete Icon
+  // Past UPI Settlements History
+  const settlementHistory = document.getElementById("settlementHistory");
+  const pastSettlements = state.expenses.filter((e) => e.isSettlement);
+
+  if (settlementHistory) {
+    if (!pastSettlements.length) {
+      settlementHistory.innerHTML = `<p class="empty-msg">No settlements recorded yet — hit "Pay ₹..." above when someone clears up.</p>`;
+    } else {
+      settlementHistory.innerHTML = [...pastSettlements]
+        .reverse()
+        .map(
+          (s) => `
+          <div class="history-row">
+            <div>
+              <strong>✅ ${getAvatar(s.paidBy)} ${s.paidBy} paid ${getAvatar(s.splitAmong[0])} ${s.splitAmong[0]}</strong>
+              <div class="history-meta">Cleared on ${s.paidAt || "Today"}</div>
+            </div>
+            <div class="receipt-right">
+              <span class="paid-pill">₹${s.amount.toFixed(0)} PAID</span>
+              <button type="button" class="del-icon-btn" onclick="deleteExpense(${s.id})" title="Undo settlement" aria-label="Undo settlement">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  // Thermal Receipt Feed (Hangout Bills Only)
   const expenseFeed = document.getElementById("expenseFeed");
-  if (!state.expenses.length) {
+  if (!realBills.length) {
     expenseFeed.innerHTML = `<p style="text-align:center;color:#666;font-size:0.82rem;">No bills printed yet.</p>`;
   } else {
-    expenseFeed.innerHTML = [...state.expenses]
+    expenseFeed.innerHTML = [...realBills]
       .reverse()
       .map(
         (exp) => `
@@ -312,16 +347,26 @@ document.getElementById("expenseForm").addEventListener("submit", (e) => {
   render();
 });
 
-// Mark Settlement Paid
+// Mark Settlement Paid with Timestamp
 window.settleUp = (from, to, amount) => {
+  const time = new Date().toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  const date = new Date().toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short"
+  });
+
   state.expenses.push({
     id: Date.now(),
     emoji: "💸",
-    desc: `UPI Settle: ${from} → ${to}`,
+    desc: `${from} paid ${to}`,
     amount,
     paidBy: from,
     splitAmong: [to],
-    isSettlement: true
+    isSettlement: true,
+    paidAt: `${date}, ${time}`
   });
   playPopSound(987.77);
   render();
@@ -355,7 +400,6 @@ document.getElementById("resetDemoBtn").addEventListener("click", () => {
   render();
 });
 
-render();
 // === REAL PIE-SLICE SPIN WHEEL ===
 const SLICE_COLORS = ["#D8FF36", "#C4A1FF", "#FF758F", "#67E8F9", "#FDE047", "#FDA4AF"];
 const wheelModal = document.getElementById("wheelModal");
@@ -381,7 +425,6 @@ function drawWheel(rotationAngle = 0) {
     const start = rotationAngle + idx * arc;
     const end = start + arc;
 
-    // Slice fill
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, radius, start, end);
@@ -389,12 +432,10 @@ function drawWheel(rotationAngle = 0) {
     ctx.fillStyle = SLICE_COLORS[idx % SLICE_COLORS.length];
     ctx.fill();
 
-    // Neo-brutalist divider line
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = "#141413";
     ctx.stroke();
 
-    // Member label
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(start + arc / 2);
@@ -405,64 +446,72 @@ function drawWheel(rotationAngle = 0) {
     ctx.restore();
   });
 
-  // Center hub cap
   ctx.beginPath();
   ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
   ctx.fillStyle = "#141413";
   ctx.fill();
 }
 
-document.getElementById("openWheelBtn").addEventListener("click", () => {
-  wheelResult.textContent = "Hit Spin to pick a victim 👀";
-  drawWheel(currentAngle);
-  wheelModal.hidden = false;
-});
-
-document.getElementById("closeWheelBtn").addEventListener("click", () => {
-  if (!isSpinning) wheelModal.hidden = true;
-});
-
-document.getElementById("spinBtn").addEventListener("click", () => {
-  if (isSpinning || state.members.length < 2) return;
-  isSpinning = true;
-  wheelResult.textContent = "Spinning... 🥁";
-
-  const startAngle = currentAngle;
-  const extraSpins = (5 + Math.random() * 4) * 2 * Math.PI;
-  const duration = 3200;
-  const startTime = performance.now();
-  let lastSliceIndex = -1;
-
-  function animate(now) {
-    const elapsed = now - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    // Smooth cubic ease-out deceleration
-    const easeOut = 1 - Math.pow(1 - progress, 3);
-    currentAngle = startAngle + extraSpins * easeOut;
-
+const openWheelBtn = document.getElementById("openWheelBtn");
+if (openWheelBtn) {
+  openWheelBtn.addEventListener("click", () => {
+    wheelResult.textContent = "Hit Spin to pick a victim 👀";
     drawWheel(currentAngle);
+    wheelModal.hidden = false;
+  });
+}
 
-    // Tick sound every time a slice crosses the top pointer (-PI / 2)
-    const count = state.members.length;
-    const arc = (2 * Math.PI) / count;
-    const pointerAngle = ((-Math.PI / 2 - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-    const activeIndex = Math.floor(pointerAngle / arc);
+const closeWheelBtn = document.getElementById("closeWheelBtn");
+if (closeWheelBtn) {
+  closeWheelBtn.addEventListener("click", () => {
+    if (!isSpinning) wheelModal.hidden = true;
+  });
+}
 
-    if (activeIndex !== lastSliceIndex) {
-      lastSliceIndex = activeIndex;
-      playPopSound(520);
+const spinBtn = document.getElementById("spinBtn");
+if (spinBtn) {
+  spinBtn.addEventListener("click", () => {
+    if (isSpinning || state.members.length < 2) return;
+    isSpinning = true;
+    wheelResult.textContent = "Spinning... 🥁";
+
+    const startAngle = currentAngle;
+    const extraSpins = (5 + Math.random() * 4) * 2 * Math.PI;
+    const duration = 3200;
+    const startTime = performance.now();
+    let lastSliceIndex = -1;
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easeOut = 1 - Math.pow(1 - progress, 3);
+      currentAngle = startAngle + extraSpins * easeOut;
+
+      drawWheel(currentAngle);
+
+      const count = state.members.length;
+      const arc = (2 * Math.PI) / count;
+      const pointerAngle = ((-Math.PI / 2 - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      const activeIndex = Math.floor(pointerAngle / arc);
+
+      if (activeIndex !== lastSliceIndex) {
+        lastSliceIndex = activeIndex;
+        playPopSound(520);
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        isSpinning = false;
+        const winner = state.members[activeIndex];
+        wheelResult.textContent = `🎉 ${winner.avatar} ${winner.name} is paying this time!`;
+        document.getElementById("paidBySelect").value = winner.name;
+        playPopSound(880);
+      }
     }
 
-    if (progress < 1) {
-      requestAnimationFrame(animate);
-    } else {
-      isSpinning = false;
-      const winner = state.members[activeIndex];
-      wheelResult.textContent = `🎉 ${winner.avatar} ${winner.name} is paying this time!`;
-      document.getElementById("paidBySelect").value = winner.name;
-      playPopSound(880);
-    }
-  }
+    requestAnimationFrame(animate);
+  });
+}
 
-  requestAnimationFrame(animate);
-});
+render();

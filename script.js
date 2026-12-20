@@ -1,0 +1,351 @@
+const STORAGE_KEY = "hisaab_club_teen_v1";
+
+const AVATARS = ["🦊", "🐼", "🐸", "🐯", "🦄", "🐙", "🐨", "🦁"];
+
+const NUDGES = [
+  "Send that UPI before the next momo run 👀",
+  "Don't make them send a 'bro pls' text 💀",
+  "Clear this & earn instant squad karma ✨",
+  "Friendships stay alive when UPI pings arrive 💸"
+];
+
+const defaultState = {
+  members: [
+    { name: "Shruti", avatar: "🦊" },
+    { name: "Aarav", avatar: "🐸" },
+    { name: "Diya", avatar: "🦄" },
+    { name: "Kabir", avatar: "🐼" }
+  ],
+  expenses: [
+    {
+      id: 101,
+      emoji: "🍕",
+      desc: "Loaded Nachos & Pizza",
+      amount: 640,
+      paidBy: "Shruti",
+      splitAmong: ["Shruti", "Aarav", "Diya", "Kabir"],
+      isSettlement: false
+    },
+    {
+      id: 102,
+      emoji: "🚕",
+      desc: "Auto to Metro Station",
+      amount: 150,
+      paidBy: "Aarav",
+      splitAmong: ["Shruti", "Aarav", "Diya"],
+      isSettlement: false
+    }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
+let selectedEmoji = "🍕";
+
+// Playful cash/pop chime using Web Audio API
+function playPopSound(freq = 587.33) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(freq * 1.35, ctx.currentTime + 0.12);
+
+  gain.gain.setValueAtTime(0.08, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.17);
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getAvatar(name) {
+  const found = state.members.find((m) => m.name === name);
+  return found ? found.avatar : "😎";
+}
+
+// Calculate each friend's net balance
+function calculateBalances() {
+  const balances = {};
+  const paidTotals = {};
+  state.members.forEach((m) => {
+    balances[m.name] = 0;
+    paidTotals[m.name] = 0;
+  });
+
+  state.expenses.forEach((exp) => {
+    if (!exp.splitAmong.length) return;
+    const share = exp.amount / exp.splitAmong.length;
+
+    if (balances[exp.paidBy] !== undefined) {
+      balances[exp.paidBy] += exp.amount;
+      if (!exp.isSettlement) paidTotals[exp.paidBy] += exp.amount;
+    }
+
+    exp.splitAmong.forEach((person) => {
+      if (balances[person] !== undefined) {
+        balances[person] -= share;
+      }
+    });
+  });
+
+  return { balances, paidTotals };
+}
+
+// Simplify debts into minimum number of transfers
+function calculateSettlements(balances) {
+  const debtors = [];
+  const creditors = [];
+
+  Object.entries(balances).forEach(([person, val]) => {
+    const clean = Math.round(val * 100) / 100;
+    if (clean < -0.01) debtors.push({ person, amount: -clean });
+    else if (clean > 0.01) creditors.push({ person, amount: clean });
+  });
+
+  const transfers = [];
+  let i = 0;
+  let j = 0;
+
+  while (i < debtors.length && j < creditors.length) {
+    const pay = Math.min(debtors[i].amount, creditors[j].amount);
+    transfers.push({
+      from: debtors[i].person,
+      to: creditors[j].person,
+      amount: Math.round(pay * 100) / 100
+    });
+
+    debtors[i].amount -= pay;
+    creditors[j].amount -= pay;
+
+    if (debtors[i].amount < 0.01) i++;
+    if (creditors[j].amount < 0.01) j++;
+  }
+
+  return transfers;
+}
+
+function render() {
+  saveState();
+  const { balances, paidTotals } = calculateBalances();
+  const settlements = calculateSettlements(balances);
+
+  // Top Vibe Stats
+  const realBills = state.expenses.filter((e) => !e.isSettlement);
+  const totalSpent = realBills.reduce((acc, e) => acc + e.amount, 0);
+  document.getElementById("totalSpend").textContent = `₹${totalSpent.toFixed(0)}`;
+  document.getElementById("receiptTotal").textContent = `₹${totalSpent.toFixed(2)}`;
+
+  const vibeCaption = document.getElementById("vibeCaption");
+  if (totalSpent === 0) vibeCaption.textContent = "Wallet status: Untouched 🧘";
+  else if (totalSpent < 500) vibeCaption.textContent = "Wallet status: Chill snack run 🍟";
+  else if (totalSpent < 1500) vibeCaption.textContent = "Wallet status: Certified hangout 🔥";
+  else vibeCaption.textContent = "Wallet status: Going broke together 🚨";
+
+  const sponsorEntry = Object.entries(paidTotals).sort((a, b) => b[1] - a[1])[0];
+  document.getElementById("topSponsor").textContent =
+    sponsorEntry && sponsorEntry[1] > 0 ? `${getAvatar(sponsorEntry[0])} ${sponsorEntry[0]}` : "Nobody yet";
+
+  document.getElementById("pendingCount").textContent =
+    settlements.length === 1 ? "1 Transfer" : `${settlements.length} Transfers`;
+
+  // Squad Roster Chips
+  document.getElementById("memberChips").innerHTML = state.members
+    .map(
+      (m) => `
+      <span class="member-pill">
+        <span>${m.avatar} ${m.name}</span>
+        ${state.members.length > 2 ? `<button type="button" onclick="removeMember('${m.name}')">×</button>` : ""}
+      </span>`
+    )
+    .join("");
+
+  // Paid By Dropdown & Split Toggle Chips
+  document.getElementById("paidBySelect").innerHTML = state.members
+    .map((m) => `<option value="${m.name}">${m.avatar} ${m.name}</option>`)
+    .join("");
+
+  document.getElementById("splitCheckboxes").innerHTML = state.members
+    .map(
+      (m) => `
+      <label class="toggle-chip">
+        <input type="checkbox" name="splitMember" value="${m.name}" checked />
+        <span>${m.avatar} ${m.name}</span>
+      </label>`
+    )
+    .join("");
+
+  // Settlements
+  const settlementList = document.getElementById("settlementList");
+  if (!settlements.length) {
+    settlementList.innerHTML = `<p class="empty-msg">🎉 Zero beef! Everyone is 100% settled up.</p>`;
+  } else {
+    settlementList.innerHTML = settlements
+      .map(
+        (s, idx) => `
+        <div class="settle-card">
+          <div>
+            <strong>${getAvatar(s.from)} ${s.from}</strong> owes <strong>${getAvatar(s.to)} ${s.to}</strong>
+            <div class="settle-nudge">${NUDGES[idx % NUDGES.length]}</div>
+          </div>
+          <button class="pay-btn" onclick="settleUp('${s.from}', '${s.to}', ${s.amount})">
+            Pay ₹${s.amount.toFixed(0)} ✓
+          </button>
+        </div>`
+      )
+      .join("");
+  }
+
+  // Scoreboard
+  document.getElementById("balanceList").innerHTML = Object.entries(balances)
+    .map(([name, bal]) => {
+      const cls = bal > 0.01 ? "badge-plus" : bal < -0.01 ? "badge-minus" : "badge-even";
+      const text =
+        bal > 0.01
+          ? `+₹${bal.toFixed(0)} (gets back)`
+          : bal < -0.01
+          ? `-₹${Math.abs(bal).toFixed(0)} (owes)`
+          : "₹0 (chilling)";
+      return `
+        <div class="score-row">
+          <span><strong>${getAvatar(name)} ${name}</strong></span>
+          <span class="${cls}">${text}</span>
+        </div>`;
+    })
+    .join("");
+
+  // Thermal Receipt Feed
+  const expenseFeed = document.getElementById("expenseFeed");
+  if (!state.expenses.length) {
+    expenseFeed.innerHTML = `<p style="text-align:center;color:#666;font-size:0.8rem;">No bills printed yet.</p>`;
+  } else {
+    expenseFeed.innerHTML = [...state.expenses]
+      .reverse()
+      .map(
+        (exp) => `
+        <div class="receipt-line">
+          <div>
+            <strong>${exp.emoji} ${exp.desc}</strong>
+            <div class="receipt-sub">
+              Paid by ${exp.paidBy} • Split: ${exp.splitAmong.join(", ")}
+              <button class="del-link" onclick="deleteExpense(${exp.id})">[void]</button>
+            </div>
+          </div>
+          <strong>₹${exp.amount.toFixed(2)}</strong>
+        </div>`
+      )
+      .join("");
+  }
+}
+
+// Category Pill Selection
+document.querySelectorAll(".cat-pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedEmoji = btn.dataset.emoji;
+    playPopSound(660);
+  });
+});
+
+// Add Squad Member
+document.getElementById("memberForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("memberNameInput");
+  const name = input.value.trim();
+  if (name && !state.members.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
+    const avatar = AVATARS[state.members.length % AVATARS.length];
+    state.members.push({ name, avatar });
+    input.value = "";
+    playPopSound(740);
+    render();
+  }
+});
+
+window.removeMember = (name) => {
+  state.members = state.members.filter((m) => m.name !== name);
+  render();
+};
+
+// Select Everyone Button
+document.getElementById("selectAllBtn").addEventListener("click", () => {
+  document.querySelectorAll('input[name="splitMember"]').forEach((cb) => (cb.checked = true));
+});
+
+// Add New Bill
+document.getElementById("expenseForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const desc = document.getElementById("descInput").value.trim();
+  const amount = parseFloat(document.getElementById("amountInput").value);
+  const paidBy = document.getElementById("paidBySelect").value;
+  const splitAmong = Array.from(document.querySelectorAll('input[name="splitMember"]:checked')).map(
+    (cb) => cb.value
+  );
+
+  if (!desc || isNaN(amount) || amount <= 0 || !splitAmong.length) return;
+
+  state.expenses.push({
+    id: Date.now(),
+    emoji: selectedEmoji,
+    desc,
+    amount,
+    paidBy,
+    splitAmong,
+    isSettlement: false
+  });
+
+  e.target.reset();
+  playPopSound(880);
+  render();
+});
+
+// Mark Settlement Paid
+window.settleUp = (from, to, amount) => {
+  state.expenses.push({
+    id: Date.now(),
+    emoji: "💸",
+    desc: `UPI Settle: ${from} → ${to}`,
+    amount,
+    paidBy: from,
+    splitAmong: [to],
+    isSettlement: true
+  });
+  playPopSound(987.77);
+  render();
+};
+
+window.deleteExpense = (id) => {
+  state.expenses = state.expenses.filter((e) => e.id !== id);
+  render();
+};
+
+// Copy WhatsApp Group Summary
+document.getElementById("copySummaryBtn").addEventListener("click", () => {
+  const { balances } = calculateBalances();
+  const settlements = calculateSettlements(balances);
+
+  const msg = settlements.length
+    ? "🧾 *hisaab.club — Squad Split:*\n" +
+      settlements.map((s) => `• ${s.from} pays ${s.to}: ₹${s.amount.toFixed(0)}`).join("\n")
+    : "🎉 *hisaab.club:* Zero beef! Everyone is settled up.";
+
+  navigator.clipboard.writeText(msg);
+  playPopSound(784);
+  const toast = document.getElementById("toast");
+  toast.hidden = false;
+  setTimeout(() => (toast.hidden = true), 2200);
+});
+
+// Reset Demo
+document.getElementById("resetDemoBtn").addEventListener("click", () => {
+  state = structuredClone(defaultState);
+  render();
+});
+
+render();

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hisaab.club — Squad Bills Without the Awkwardness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="pill-tag">✨ NO MORE "I'LL PAY YOU LATER"</span>
+        <h1>hisaab<span class="accent-lime">.club</span></h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="copySummaryBtn" class="brutal-btn btn-lime">📲 Drop in Group Chat</button>
+        <button id="resetDemoBtn" class="brutal-btn btn-dark">↺ Fresh Hangout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Squad Vibe Stats -->
+    <section class="vibe-strip">
+      <div class="vibe-card card-purple">
+        <span class="mono-label">HANGOUT DAMAGE</span>
+        <h2 id="totalSpend">₹0</h2>
+        <p id="vibeCaption" class="sub-note">Wallet status: Surviving</p>
+      </div>
+
+      <div class="vibe-card card-coral">
+        <span class="mono-label">MAIN SPONSOR</span>
+        <h2 id="topSponsor">—</h2>
+        <p class="sub-note">Carrying the squad right now</p>
+      </div>
+
+      <div class="vibe-card card-cyan">
+        <span class="mono-label">UNSETTLED BEEF</span>
+        <h2 id="pendingCount">0 Transfers</h2>
+        <p class="sub-note">Minimum UPI pings to clear all</p>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Squad & Quick Add -->
+      <div class="left-stack">
+        <!-- Step 1: Squad Roster -->
+        <section class="brutal-box">
+          <div class="box-head">
+            <span class="step-badge">01</span>
+            <h3>The Squad</h3>
+          </div>
+
+          <form id="memberForm" class="add-row">
+            <input
+              type="text"
+              id="memberNameInput"
+              placeholder="Type a friend's name..."
+              maxlength="16"
+              required
+            />
+            <button type="submit" class="brutal-btn btn-lime">+ Add</button>
+          </form>
+
+          <div id="memberChips" class="avatar-grid"></div>
+        </section>
+
+        <!-- Step 2: Log a Bill -->
+        <section class="brutal-box">
+          <div class="box-head">
+            <span class="step-badge">02</span>
+            <h3>Drop a Bill</h3>
+          </div>
+
+          <form id="expenseForm" class="bill-form">
+            <div class="category-pills" id="categoryPills">
+              <button type="button" class="cat-pill active" data-emoji="🍕" data-label="Food">🍕 Food</button>
+              <button type="button" class="cat-pill" data-emoji="🚕" data-label="Cab">🚕 Cab</button>
+              <button type="button" class="cat-pill" data-emoji="🧋" data-label="Boba/Chai">🧋 Chai</button>
+              <button type="button" class="cat-pill" data-emoji="🎬" data-label="Cinema">🎬 Cinema</button>
+              <button type="button" class="cat-pill" data-emoji="🎮" data-label="Arcade">🎮 Gaming</button>
+            </div>
+
+            <label class="field-group">
+              <span>WHAT DID WE BUY?</span>
+              <input type="text" id="descInput" placeholder="e.g., Peri-peri fries & cold coffee" required />
+            </label>
+
+            <div class="two-col">
+              <label class="field-group">
+                <span>HOW MUCH? (₹)</span>
+                <input type="number" id="amountInput" min="1" step="0.01" placeholder="450" required />
+              </label>
+
+              <label class="field-group">
+                <span>WHO FLEXED THEIR UPI?</span>
+                <select id="paidBySelect" required></select>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <div class="split-header">
+                <span>SPLIT BETWEEN:</span>
+                <button type="button" id="selectAllBtn" class="tiny-link">Everyone</button>
+              </div>
+              <div id="splitCheckboxes" class="split-toggles"></div>
+            </div>
+
+            <button type="submit" class="brutal-btn btn-lime btn-block">
+              ⚡ Print Receipt & Split It
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: Settlements & Thermal Receipt -->
+      <div class="right-stack">
+        <!-- Step 3: Who Owes Whom -->
+        <section class="brutal-box">
+          <div class="box-head">
+            <span class="step-badge">03</span>
+            <h3>Who Owes Whom</h3>
+          </div>
+          <div id="settlementList" class="settlement-cards"></div>
+        </section>
+
+        <!-- Squad Standings -->
+        <section class="brutal-box">
+          <div class="box-head">
+            <span class="step-badge">04</span>
+            <h3>Squad Scoreboard</h3>
+          </div>
+          <div id="balanceList" class="scoreboard"></div>
+        </section>
+
+        <!-- Thermal Paper Receipt -->
+        <section class="receipt-wrapper">
+          <div class="receipt-paper">
+            <div class="receipt-top">
+              <p class="mono-bold">*** HISAAB.CLUB RECEIPT ***</p>
+              <p class="mono-small" id="receiptDate">HANGOUT LOG • LIVE SYNC</p>
+            </div>
+            <div class="receipt-divider">--------------------------------</div>
+            <div id="expenseFeed" class="receipt-items"></div>
+            <div class="receipt-divider">--------------------------------</div>
+            <div class="receipt-footer">
+              <span>TOTAL DAMAGE</span>
+              <span id="receiptTotal">₹0.00</span>
+            </div>
+            <div class="barcode" aria-hidden="true">|||| || ||| |||| | ||| |||| ||</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden>Copied! Paste it in your squad chat 🚀</div>
+  <script src="script.js"></script>
+</body>
+</html>

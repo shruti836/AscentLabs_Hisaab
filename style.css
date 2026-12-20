@@ -410,5 +410,147 @@ input:focus, select:focus {
   align-items: center;
   padding: 10px 14px;
   background: var(--surface-alt);
-  border: 1.5px solid var(--ink)
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+}
+
+.badge-plus {
+  color: #15803D;
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+}
+
+.badge-minus {
+  color: #DC2626;
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+}
+
+.badge-even {
+  color: var(--muted);
+  font-family: "Space Mono", monospace;
+}
+
+/* Thermal Paper Receipt Box */
+.receipt-paper {
+  background: var(--paper);
+  color: #141413;
+  padding: 24px 20px;
+  border-radius: 14px;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  font-family: "Space Mono", monospace;
+}
+
+.receipt-top {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.mono-bold { font-weight: 700; font-size: 0.95rem; }
+.mono-small { font-size: 0.74rem; color: #5C584A; }
+
+.receipt-divider {
+  text-align: center;
+  color: #888;
+  margin: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.receipt-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.receipt-sub {
+  font-size: 0.74rem;
+  color: #5C584A;
+  margin-top: 2px;
+}
+
+.receipt-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.del-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: #FFE4E6;
+  color: #DC2626;
+  border: 1.5px solid #141413;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0px #141413;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.del-icon-btn:hover {
+  background: #FF6B8B;
+  color: #141413;
+  transform: translate(-1px, -1px);
+}
+
+.del-icon-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.receipt-footer {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-top: 6px;
+}
+
+.barcode {
+  text-align: center;
+  letter-spacing: 3px;
+  font-weight: 700;
+  margin-top: 16px;
+  color: #141413;
+  font-size: 0.9rem;
+}
+
+.empty-msg {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 12px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--ink);
+  color: var(--bg);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  z-index: 50;
+}
+
+@media (max-width: 860px) {
+  .vibe-strip, .workspace-grid, .two-col {
+    grid-template-columns: 1fr;
+  }
 }

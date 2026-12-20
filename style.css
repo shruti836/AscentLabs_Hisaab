@@ -1,17 +1,17 @@
 :root {
-  --bg: #111215;
-  --surface: #1A1C22;
-  --surface-alt: #23262F;
-  --ink: #0B0C0E;
-  --text: #F7F7F5;
-  --muted: #A1A6B4;
-  --lime: #CCFF00;
-  --purple: #B892FF;
-  --coral: #FF6B8B;
-  --cyan: #5CE1E6;
-  --paper: #FAF7F0;
-  --border: 2.5px solid #0B0C0E;
-  --shadow: 4px 4px 0px #0B0C0E;
+  --bg: #FFF3B0;
+  --surface: #FFFDF5;
+  --surface-alt: #FFF8D6;
+  --ink: #141413;
+  --text: #141413;
+  --muted: #5C584A;
+  --lime: #D8FF36;
+  --purple: #C4A1FF;
+  --coral: #FF758F;
+  --cyan: #67E8F9;
+  --paper: #FFFFFF;
+  --border: 2.5px solid #141413;
+  --shadow: 4px 4px 0px #141413;
 }
 
 * {
@@ -32,8 +32,8 @@ body {
 .bg-grid {
   position: fixed;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(20, 20, 19, 0.14) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
   pointer-events: none;
   z-index: -1;
 }
@@ -47,7 +47,7 @@ body {
 /* Header */
 .topbar {
   padding: 22px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 2px solid rgba(20, 20, 19, 0.15);
   margin-bottom: 26px;
 }
 
@@ -64,22 +64,27 @@ body {
   font-family: "Space Mono", monospace;
   font-size: 0.72rem;
   font-weight: 700;
-  background: var(--surface-alt);
-  color: var(--lime);
-  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(204, 255, 0, 0.35);
   margin-bottom: 6px;
 }
 
 h1 {
-  font-size: 2.1rem;
+  font-size: 2.2rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .accent-lime {
-  color: var(--lime);
+  color: #141413;
+  background: var(--lime);
+  padding: 0 6px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  margin-left: 2px;
 }
 
 .topbar-actions {
@@ -103,12 +108,12 @@ h1 {
 
 .brutal-btn:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #0B0C0E;
+  box-shadow: 6px 6px 0px #141413;
 }
 
 .brutal-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #0B0C0E;
+  box-shadow: 1px 1px 0px #141413;
 }
 
 .btn-lime {
@@ -117,8 +122,8 @@ h1 {
 }
 
 .btn-dark {
-  background: var(--surface-alt);
-  color: var(--text);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .btn-block {
@@ -182,7 +187,8 @@ h1 {
 
 .brutal-box {
   background: var(--surface);
-  border: 2px solid #2D313D;
+  border: var(--border);
+  box-shadow: var(--shadow);
   border-radius: 18px;
   padding: 22px;
 }
@@ -198,8 +204,8 @@ h1 {
   font-family: "Space Mono", monospace;
   font-weight: 700;
   font-size: 0.8rem;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
   padding: 3px 8px;
   border-radius: 6px;
 }
@@ -217,18 +223,20 @@ h1 {
 
 input, select {
   width: 100%;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 2px solid #353A48;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 2px solid var(--ink);
   border-radius: 12px;
   padding: 11px 14px;
   font-family: "Space Grotesk", sans-serif;
   font-size: 0.95rem;
+  font-weight: 500;
 }
 
 input:focus, select:focus {
   outline: none;
-  border-color: var(--lime);
+  background: #FFFDF0;
+  box-shadow: 3px 3px 0px var(--ink);
 }
 
 /* Squad Avatars */
@@ -243,7 +251,7 @@ input:focus, select:focus {
   align-items: center;
   gap: 8px;
   background: var(--surface-alt);
-  border: 1.5px solid #3A3F4E;
+  border: 2px solid var(--ink);
   padding: 7px 12px;
   border-radius: 999px;
   font-weight: 700;
@@ -253,7 +261,7 @@ input:focus, select:focus {
 .member-pill button {
   background: none;
   border: none;
-  color: var(--coral);
+  color: #D9385A;
   font-weight: 700;
   cursor: pointer;
   font-size: 1rem;
@@ -269,8 +277,8 @@ input:focus, select:focus {
 
 .cat-pill {
   background: var(--surface-alt);
-  color: var(--text);
-  border: 1.5px solid #353A48;
+  color: var(--ink);
+  border: 2px solid var(--ink);
   padding: 7px 12px;
   border-radius: 999px;
   font-family: "Space Grotesk", sans-serif;
@@ -283,7 +291,7 @@ input:focus, select:focus {
 .cat-pill.active {
   background: var(--purple);
   color: var(--ink);
-  border-color: var(--ink);
+  box-shadow: 2px 2px 0px var(--ink);
 }
 
 .bill-form {
@@ -296,6 +304,7 @@ input:focus, select:focus {
   display: block;
   font-family: "Space Mono", monospace;
   font-size: 0.74rem;
+  font-weight: 700;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -315,8 +324,9 @@ input:focus, select:focus {
 .tiny-link {
   background: none;
   border: none;
-  color: var(--lime);
+  color: var(--ink);
   font-family: "Space Mono", monospace;
+  font-weight: 700;
   font-size: 0.75rem;
   cursor: pointer;
   text-decoration: underline;
@@ -341,8 +351,8 @@ input:focus, select:focus {
   margin: 0;
   padding: 8px 14px;
   border-radius: 10px;
-  background: var(--surface-alt);
-  border: 1.5px solid #353A48;
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
   color: var(--muted);
   font-family: "Space Grotesk", sans-serif;
   font-size: 0.9rem;
@@ -353,7 +363,7 @@ input:focus, select:focus {
 .toggle-chip input:checked + span {
   background: var(--cyan);
   color: var(--ink);
-  border-color: var(--ink);
+  box-shadow: 2px 2px 0px var(--ink);
 }
 
 /* Settlement Cards */
@@ -369,7 +379,7 @@ input:focus, select:focus {
   align-items: center;
   gap: 12px;
   background: var(--surface-alt);
-  border: 1.5px solid #383D4D;
+  border: 2px solid var(--ink);
   padding: 14px 16px;
   border-radius: 14px;
 }
@@ -384,6 +394,7 @@ input:focus, select:focus {
   background: var(--lime);
   color: var(--ink);
   border: var(--border);
+  box-shadow: 2px 2px 0px var(--ink);
   padding: 8px 14px;
   border-radius: 10px;
   font-weight: 700;
@@ -399,123 +410,5 @@ input:focus, select:focus {
   align-items: center;
   padding: 10px 14px;
   background: var(--surface-alt);
-  border-radius: 12px;
-}
-
-.badge-plus {
-  color: var(--lime);
-  font-family: "Space Mono", monospace;
-  font-weight: 700;
-}
-
-.badge-minus {
-  color: var(--coral);
-  font-family: "Space Mono", monospace;
-  font-weight: 700;
-}
-
-.badge-even {
-  color: var(--muted);
-  font-family: "Space Mono", monospace;
-}
-
-/* Retro Thermal Receipt */
-.receipt-paper {
-  background: var(--paper);
-  color: #1A1A1A;
-  padding: 24px 20px;
-  border-radius: 6px;
-  font-family: "Space Mono", monospace;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
-  position: relative;
-}
-
-.receipt-top {
-  text-align: center;
-  margin-bottom: 10px;
-}
-
-.mono-bold { font-weight: 700; font-size: 0.95rem; }
-.mono-small { font-size: 0.74rem; color: #555; }
-
-.receipt-divider {
-  text-align: center;
-  color: #888;
-  margin: 10px 0;
-  overflow: hidden;
-}
-
-.receipt-items {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.receipt-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.84rem;
-}
-
-.receipt-sub {
-  font-size: 0.72rem;
-  color: #555;
-  margin-top: 2px;
-}
-
-.del-link {
-  background: none;
-  border: none;
-  color: #D9385A;
-  font-family: "Space Mono", monospace;
-  font-size: 0.72rem;
-  cursor: pointer;
-  text-decoration: underline;
-  margin-left: 6px;
-}
-
-.receipt-footer {
-  display: flex;
-  justify-content: space-between;
-  font-weight: 700;
-  font-size: 1rem;
-  margin-top: 6px;
-}
-
-.barcode {
-  text-align: center;
-  letter-spacing: 3px;
-  font-weight: 700;
-  margin-top: 16px;
-  color: #333;
-  font-size: 0.9rem;
-}
-
-.empty-msg {
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-  padding: 12px;
-}
-
-.toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: var(--lime);
-  color: var(--ink);
-  border: var(--border);
-  box-shadow: var(--shadow);
-  padding: 12px 18px;
-  border-radius: 12px;
-  font-weight: 700;
-  z-index: 50;
-}
-
-@media (max-width: 860px) {
-  .vibe-strip, .workspace-grid, .two-col {
-    grid-template-columns: 1fr;
-  }
+  border: 1.5px solid var(--ink)
 }

@@ -554,3 +554,39 @@ input:focus, select:focus {
     grid-template-columns: 1fr;
   }
 }
+/* Enhanced Button Press Motion & Shine */
+.brutal-btn, .pay-btn, .cat-pill, .toggle-chip span, .del-icon-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease;
+}
+
+.brutal-btn:hover, .pay-btn:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0px #141413;
+}
+
+.brutal-btn:active, .pay-btn:active, .cat-pill:active, .toggle-chip:active span {
+  transform: translate(4px, 4px) scale(0.97);
+  box-shadow: 0px 0px 0px #141413;
+  transition-duration: 0.05s;
+}
+
+/* Quick glossy sweep on primary buttons */
+.btn-lime::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transition: left 0.45s ease;
+}
+
+.btn-lime:hover::after {
+  left: 140%;
+}

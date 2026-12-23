@@ -9,6 +9,31 @@ const NUDGES = [
   "Friendships stay alive when UPI pings arrive 💸"
 ];
 
+// Integer paise helpers (100 paise = ₹1)
+function toPaise(rupees) {
+  const num = Number(rupees);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.round(num * 100);
+}
+
+function formatRupees(paise, showDecimals = true) {
+  const abs = Math.abs(Math.round(paise));
+  const rupees = Math.floor(abs / 100);
+  const rem = String(abs % 100).padStart(2, "0");
+  if (!showDecimals && abs % 100 === 0) return `₹${rupees}`;
+  return `₹${rupees}.${rem}`;
+}
+
+// Distributes remainder paise fairly so sum(shares) === totalPaise always holds
+function splitPaiseEvenly(totalPaise, count) {
+  if (count <= 0) return [];
+  const baseShare = Math.floor(totalPaise / count);
+  const remainder = totalPaise % count;
+  return Array.from({ length: count }, (_, idx) =>
+    idx < remainder ? baseShare + 1 : baseShare
+  );
+}
+
 const defaultState = {
   members: [
     { name: "Shruti", avatar: "🦊" },
@@ -21,7 +46,7 @@ const defaultState = {
       id: 101,
       emoji: "🍕",
       desc: "Loaded Nachos & Pizza",
-      amount: 640,
+      amountPaise: 64000,
       paidBy: "Shruti",
       splitAmong: ["Shruti", "Aarav", "Diya", "Kabir"],
       isSettlement: false
@@ -30,7 +55,7 @@ const defaultState = {
       id: 102,
       emoji: "🚕",
       desc: "Auto to Metro Station",
-      amount: 150,
+      amountPaise: 15000,
       paidBy: "Aarav",
       splitAmong: ["Shruti", "Aarav", "Diya"],
       isSettlement: false
@@ -38,7 +63,27 @@ const defaultState = {
   ]
 };
 
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
+function loadInitialState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || !Array.isArray(saved.members) || !Array.isArray(saved.expenses)) {
+      return structuredClone(defaultState);
+    }
+    // Migrate any older rupee-based expenses in localStorage to integer paise
+    saved.expenses = saved.expenses.map((exp) => ({
+      ...exp,
+      amountPaise:
+        typeof exp.amountPaise === "number"
+          ? Math.round(exp.amountPaise)
+          : toPaise(exp.amount)
+    }));
+    return saved;
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+let state = loadInitialState();
 let selectedEmoji = "🍕";
 
 function playPopSound(freq = 587.33) {
@@ -78,32 +123,30 @@ function calculateBalances() {
   });
 
   state.expenses.forEach((exp) => {
-    if (!exp.splitAmong.length) return;
-    const share = exp.amount / exp.splitAmong.length;
+    const validSplit = exp.splitAmong.filter((person) => balances[person] !== undefined);
+    if (!validSplit.length || !exp.amountPaise) return;
 
     if (balances[exp.paidBy] !== undefined) {
-      balances[exp.paidBy] += exp.amount;
-      if (!exp.isSettlement) paidTotals[exp.paidBy] += exp.amount;
+      balances[exp.paidBy] += exp.amountPaise;
+      if (!exp.isSettlement) paidTotals[exp.paidBy] += exp.amountPaise;
     }
 
-    exp.splitAmong.forEach((person) => {
-      if (balances[person] !== undefined) {
-        balances[person] -= share;
-      }
+    const shares = splitPaiseEvenly(exp.amountPaise, validSplit.length);
+    validSplit.forEach((person, idx) => {
+      balances[person] -= shares[idx];
     });
   });
 
   return { balances, paidTotals };
 }
 
-function calculateSettlements(balances) {
+function calculateSettlements(balancesPaise) {
   const debtors = [];
   const creditors = [];
 
-  Object.entries(balances).forEach(([person, val]) => {
-    const clean = Math.round(val * 100) / 100;
-    if (clean < -0.01) debtors.push({ person, amount: -clean });
-    else if (clean > 0.01) creditors.push({ person, amount: clean });
+  Object.entries(balancesPaise).forEach(([person, paise]) => {
+    if (paise < 0) debtors.push({ person, amountPaise: -paise });
+    else if (paise > 0) creditors.push({ person, amountPaise: paise });
   });
 
   const transfers = [];
@@ -111,18 +154,20 @@ function calculateSettlements(balances) {
   let j = 0;
 
   while (i < debtors.length && j < creditors.length) {
-    const pay = Math.min(debtors[i].amount, creditors[j].amount);
-    transfers.push({
-      from: debtors[i].person,
-      to: creditors[j].person,
-      amount: Math.round(pay * 100) / 100
-    });
+    const payPaise = Math.min(debtors[i].amountPaise, creditors[j].amountPaise);
+    if (payPaise > 0) {
+      transfers.push({
+        from: debtors[i].person,
+        to: creditors[j].person,
+        amountPaise: payPaise
+      });
+    }
 
-    debtors[i].amount -= pay;
-    creditors[j].amount -= pay;
+    debtors[i].amountPaise -= payPaise;
+    creditors[j].amountPaise -= payPaise;
 
-    if (debtors[i].amount < 0.01) i++;
-    if (creditors[j].amount < 0.01) j++;
+    if (debtors[i].amountPaise === 0) i++;
+    if (creditors[j].amountPaise === 0) j++;
   }
 
   return transfers;
@@ -133,16 +178,16 @@ function render() {
   const { balances, paidTotals } = calculateBalances();
   const settlements = calculateSettlements(balances);
 
-  // Top Vibe Stats
+  // Top Vibe Stats (all computed in integer paise)
   const realBills = state.expenses.filter((e) => !e.isSettlement);
-  const totalSpent = realBills.reduce((acc, e) => acc + e.amount, 0);
-  document.getElementById("totalSpend").textContent = `₹${totalSpent.toFixed(0)}`;
-  document.getElementById("receiptTotal").textContent = `₹${totalSpent.toFixed(2)}`;
+  const totalSpentPaise = realBills.reduce((acc, e) => acc + e.amountPaise, 0);
+  document.getElementById("totalSpend").textContent = formatRupees(totalSpentPaise, false);
+  document.getElementById("receiptTotal").textContent = formatRupees(totalSpentPaise, true);
 
   const vibeCaption = document.getElementById("vibeCaption");
-  if (totalSpent === 0) vibeCaption.textContent = "Wallet status: Untouched 🧘";
-  else if (totalSpent < 500) vibeCaption.textContent = "Wallet status: Chill snack run 🍟";
-  else if (totalSpent < 1500) vibeCaption.textContent = "Wallet status: Certified hangout 🔥";
+  if (totalSpentPaise === 0) vibeCaption.textContent = "Wallet status: Untouched 🧘";
+  else if (totalSpentPaise < 50000) vibeCaption.textContent = "Wallet status: Chill snack run 🍟";
+  else if (totalSpentPaise < 150000) vibeCaption.textContent = "Wallet status: Certified hangout 🔥";
   else vibeCaption.textContent = "Wallet status: Going broke together 🚨";
 
   const sponsorEntry = Object.entries(paidTotals).sort((a, b) => b[1] - a[1])[0];
@@ -191,8 +236,8 @@ function render() {
             <strong>${getAvatar(s.from)} ${s.from}</strong> owes <strong>${getAvatar(s.to)} ${s.to}</strong>
             <div class="settle-nudge">${NUDGES[idx % NUDGES.length]}</div>
           </div>
-          <button type="button" class="pay-btn" onclick="settleUp('${s.from}', '${s.to}', ${s.amount})">
-            Pay ₹${s.amount.toFixed(0)} ✓
+          <button type="button" class="pay-btn" onclick="settleUp('${s.from}', '${s.to}', ${s.amountPaise})">
+            Pay ${formatRupees(s.amountPaise, false)} ✓
           </button>
         </div>`
       )
@@ -201,13 +246,13 @@ function render() {
 
   // Scoreboard
   document.getElementById("balanceList").innerHTML = Object.entries(balances)
-    .map(([name, bal]) => {
-      const cls = bal > 0.01 ? "badge-plus" : bal < -0.01 ? "badge-minus" : "badge-even";
+    .map(([name, balPaise]) => {
+      const cls = balPaise > 0 ? "badge-plus" : balPaise < 0 ? "badge-minus" : "badge-even";
       const text =
-        bal > 0.01
-          ? `+₹${bal.toFixed(0)} (gets back)`
-          : bal < -0.01
-          ? `-₹${Math.abs(bal).toFixed(0)} (owes)`
+        balPaise > 0
+          ? `+${formatRupees(balPaise, false)} (gets back)`
+          : balPaise < 0
+          ? `-${formatRupees(balPaise, false)} (owes)`
           : "₹0 (chilling)";
       return `
         <div class="score-row">
@@ -235,7 +280,7 @@ function render() {
               <div class="history-meta">Cleared on ${s.paidAt || "Today"}</div>
             </div>
             <div class="receipt-right">
-              <span class="paid-pill">₹${s.amount.toFixed(0)} PAID</span>
+              <span class="paid-pill">${formatRupees(s.amountPaise, false)} PAID</span>
               <button type="button" class="del-icon-btn" onclick="deleteExpense(${s.id})" title="Undo settlement" aria-label="Undo settlement">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="3 6 5 6 21 6"></polyline>
@@ -269,7 +314,7 @@ function render() {
             </div>
           </div>
           <div class="receipt-right">
-            <strong>₹${exp.amount.toFixed(2)}</strong>
+            <strong>${formatRupees(exp.amountPaise, true)}</strong>
             <button type="button" class="del-icon-btn" onclick="deleteExpense(${exp.id})" title="Delete bill" aria-label="Delete bill">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
@@ -320,23 +365,23 @@ document.getElementById("selectAllBtn").addEventListener("click", () => {
   document.querySelectorAll('input[name="splitMember"]').forEach((cb) => (cb.checked = true));
 });
 
-// Add New Bill
+// Add New Bill (converts rupee input directly to integer paise)
 document.getElementById("expenseForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const desc = document.getElementById("descInput").value.trim();
-  const amount = parseFloat(document.getElementById("amountInput").value);
+  const amountPaise = toPaise(document.getElementById("amountInput").value);
   const paidBy = document.getElementById("paidBySelect").value;
   const splitAmong = Array.from(document.querySelectorAll('input[name="splitMember"]:checked')).map(
     (cb) => cb.value
   );
 
-  if (!desc || isNaN(amount) || amount <= 0 || !splitAmong.length) return;
+  if (!desc || amountPaise <= 0 || !splitAmong.length) return;
 
   state.expenses.push({
     id: Date.now(),
     emoji: selectedEmoji,
     desc,
-    amount,
+    amountPaise,
     paidBy,
     splitAmong,
     isSettlement: false
@@ -347,8 +392,8 @@ document.getElementById("expenseForm").addEventListener("submit", (e) => {
   render();
 });
 
-// Mark Settlement Paid with Timestamp
-window.settleUp = (from, to, amount) => {
+// Mark Settlement Paid with Timestamp (stored in integer paise)
+window.settleUp = (from, to, amountPaise) => {
   const time = new Date().toLocaleTimeString("en-IN", {
     hour: "2-digit",
     minute: "2-digit"
@@ -362,7 +407,7 @@ window.settleUp = (from, to, amount) => {
     id: Date.now(),
     emoji: "💸",
     desc: `${from} paid ${to}`,
-    amount,
+    amountPaise: Math.round(amountPaise),
     paidBy: from,
     splitAmong: [to],
     isSettlement: true,
@@ -384,7 +429,7 @@ document.getElementById("copySummaryBtn").addEventListener("click", () => {
 
   const msg = settlements.length
     ? "🧾 *hisaab.club — Squad Split:*\n" +
-      settlements.map((s) => `• ${s.from} pays ${s.to}: ₹${s.amount.toFixed(0)}`).join("\n")
+      settlements.map((s) => `• ${s.from} pays ${s.to}: ${formatRupees(s.amountPaise, false)}`).join("\n")
     : "🎉 *hisaab.club:* Zero beef! Everyone is settled up.";
 
   navigator.clipboard.writeText(msg);

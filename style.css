@@ -14,10 +14,18 @@
   --shadow: 4px 4px 0px #141413;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -26,7 +34,6 @@ body {
   color: var(--text);
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
 }
 
 .bg-grid {
@@ -39,6 +46,7 @@ body {
 }
 
 .container {
+  width: 100%;
   max-width: 1140px;
   margin: 0 auto;
   padding: 0 20px;
@@ -135,12 +143,13 @@ h1 {
 /* Top Vibe Cards */
 .vibe-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 26px;
 }
 
 .vibe-card {
+  min-width: 0;
   border-radius: 16px;
   padding: 20px;
   color: var(--ink);
@@ -163,6 +172,7 @@ h1 {
   font-size: 1.85rem;
   margin: 6px 0 4px;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
 }
 
 .sub-note {
@@ -174,15 +184,17 @@ h1 {
 /* Main Workspace */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 1.05fr 1.15fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
   gap: 24px;
   padding-bottom: 60px;
 }
 
-.left-stack, .right-stack {
+.left-stack,
+.right-stack {
   display: flex;
   flex-direction: column;
   gap: 22px;
+  min-width: 0;
 }
 
 .brutal-box {
@@ -191,6 +203,8 @@ h1 {
   box-shadow: var(--shadow);
   border-radius: 18px;
   padding: 22px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .box-head {
@@ -208,6 +222,7 @@ h1 {
   color: var(--bg);
   padding: 3px 8px;
   border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .box-head h3 {
@@ -221,8 +236,15 @@ h1 {
   margin-bottom: 16px;
 }
 
-input, select {
+.add-row .brutal-btn {
+  flex-shrink: 0;
+}
+
+input,
+select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   background: #FFFFFF;
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -233,7 +255,8 @@ input, select {
   font-weight: 500;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
   outline: none;
   background: #FFFDF0;
   box-shadow: 3px 3px 0px var(--ink);
@@ -256,6 +279,7 @@ input:focus, select:focus {
   border-radius: 999px;
   font-weight: 700;
   font-size: 0.9rem;
+  max-width: 100%;
 }
 
 .member-pill button {
@@ -300,6 +324,10 @@ input:focus, select:focus {
   gap: 14px;
 }
 
+.field-group {
+  min-width: 0;
+}
+
 .field-group span {
   display: block;
   font-family: "Space Mono", monospace;
@@ -311,7 +339,7 @@ input:focus, select:focus {
 
 .two-col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -319,6 +347,7 @@ input:focus, select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .tiny-link {
@@ -367,7 +396,8 @@ input:focus, select:focus {
 }
 
 /* Settlement Cards */
-.settlement-cards, .scoreboard {
+.settlement-cards,
+.scoreboard {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -382,6 +412,12 @@ input:focus, select:focus {
   border: 2px solid var(--ink);
   padding: 14px 16px;
   border-radius: 14px;
+  min-width: 0;
+}
+
+.settle-card > div {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .settle-nudge {
@@ -401,6 +437,7 @@ input:focus, select:focus {
   font-size: 0.84rem;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Scoreboard */
@@ -408,27 +445,32 @@ input:focus, select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   padding: 10px 14px;
   background: var(--surface-alt);
   border: 1.5px solid var(--ink);
   border-radius: 12px;
+  min-width: 0;
 }
 
 .badge-plus {
   color: #15803D;
   font-family: "Space Mono", monospace;
   font-weight: 700;
+  text-align: right;
 }
 
 .badge-minus {
   color: #DC2626;
   font-family: "Space Mono", monospace;
   font-weight: 700;
+  text-align: right;
 }
 
 .badge-even {
   color: var(--muted);
   font-family: "Space Mono", monospace;
+  text-align: right;
 }
 
 /* Thermal Paper Receipt Box */
@@ -440,6 +482,9 @@ input:focus, select:focus {
   border: var(--border);
   box-shadow: var(--shadow);
   font-family: "Space Mono", monospace;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .receipt-top {
@@ -470,6 +515,12 @@ input:focus, select:focus {
   align-items: flex-start;
   gap: 12px;
   font-size: 0.85rem;
+  min-width: 0;
+}
+
+.receipt-line > div:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .receipt-sub {
@@ -483,6 +534,7 @@ input:focus, select:focus {
   align-items: center;
   gap: 10px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .del-icon-btn {
@@ -526,6 +578,8 @@ input:focus, select:focus {
   margin-top: 16px;
   color: #141413;
   font-size: 0.9rem;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .empty-msg {
@@ -539,6 +593,9 @@ input:focus, select:focus {
   position: fixed;
   bottom: 24px;
   right: 24px;
+  left: 24px;
+  max-width: 360px;
+  margin-left: auto;
   background: var(--ink);
   color: var(--bg);
   border: var(--border);
@@ -549,13 +606,12 @@ input:focus, select:focus {
   z-index: 50;
 }
 
-@media (max-width: 860px) {
-  .vibe-strip, .workspace-grid, .two-col {
-    grid-template-columns: 1fr;
-  }
-}
 /* Enhanced Button Press Motion & Shine */
-.brutal-btn, .pay-btn, .cat-pill, .toggle-chip span, .del-icon-btn {
+.brutal-btn,
+.pay-btn,
+.cat-pill,
+.toggle-chip span,
+.del-icon-btn {
   position: relative;
   overflow: hidden;
   transition:
@@ -564,12 +620,16 @@ input:focus, select:focus {
     background-color 0.15s ease;
 }
 
-.brutal-btn:hover, .pay-btn:hover {
+.brutal-btn:hover,
+.pay-btn:hover {
   transform: translate(-3px, -3px);
   box-shadow: 7px 7px 0px #141413;
 }
 
-.brutal-btn:active, .pay-btn:active, .cat-pill:active, .toggle-chip:active span {
+.brutal-btn:active,
+.pay-btn:active,
+.cat-pill:active,
+.toggle-chip:active span {
   transform: translate(4px, 4px) scale(0.97);
   box-shadow: 0px 0px 0px #141413;
   transition-duration: 0.05s;
@@ -590,6 +650,7 @@ input:focus, select:focus {
 .btn-lime:hover::after {
   left: 140%;
 }
+
 /* Spin Wheel Modal & Canvas */
 .modal-backdrop {
   position: fixed;
@@ -651,6 +712,7 @@ input:focus, select:focus {
   margin-bottom: 16px;
   min-height: 1.5em;
 }
+
 /* Past Settlements Log */
 .history-row {
   display: flex;
@@ -661,6 +723,12 @@ input:focus, select:focus {
   border: 2px solid #141413;
   border-radius: 12px;
   padding: 11px 14px;
+  min-width: 0;
+}
+
+.history-row > div:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .history-meta {
@@ -679,4 +747,61 @@ input:focus, select:focus {
   font-family: "Space Mono", monospace;
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 860px) {
+  .vibe-strip,
+  .workspace-grid,
+  .two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  .topbar-actions {
+    width: 100%;
+  }
+
+  .topbar-actions .brutal-btn {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  .brutal-box,
+  .receipt-paper,
+  .vibe-card {
+    padding: 16px 14px;
+  }
+
+  .settle-card,
+  .history-row {
+    flex-wrap: wrap;
+  }
+
+  .pay-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .wheel-stage,
+  #spinCanvas {
+    width: 230px;
+    height: 230px;
+  }
+
+  .barcode {
+    letter-spacing: 1px;
+    font-size: 0.78rem;
+  }
 }
